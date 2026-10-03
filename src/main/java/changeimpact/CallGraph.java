@@ -1,4 +1,4 @@
-package tcc.impacto;
+package changeimpact;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -142,5 +142,17 @@ public class CallGraph {
 
     public int declaredCount() {
         return declared.size();
+    }
+
+    public void debugDump(Path file) {
+        String name = file.getFileName().toString();
+        System.out.println("  expected path: " + file);
+        declared.forEach((k, ex) -> {
+            SourcePosition p = ex.getPosition();
+            if (p.isValidPosition() && p.getFile() != null && p.getFile().getName().equals(name)) {
+                System.out.println("  spoon: " + p.getFile().toPath().toAbsolutePath().normalize()
+                        + " [" + p.getLine() + "-" + p.getEndLine() + "] " + k);
+            }
+        });
     }
 }

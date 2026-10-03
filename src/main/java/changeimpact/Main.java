@@ -1,4 +1,4 @@
-package tcc.impacto;
+package changeimpact;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -29,6 +29,8 @@ public class Main {
         Set<String> changedMethods = new TreeSet<>();
         for (Map.Entry<String, Set<Integer>> e : changed.entrySet()) {
             Path file = repo.toPath().resolve(e.getKey()).toAbsolutePath().normalize();
+            System.out.println("Changed: " + e.getKey() + " -> lines " + e.getValue());
+            graph.debugDump(file);
             changedMethods.addAll(graph.methodsAt(file, e.getValue()));
         }
 

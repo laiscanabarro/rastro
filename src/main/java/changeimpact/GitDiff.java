@@ -1,4 +1,4 @@
-package tcc.impacto;
+package changeimpact;
 
 import java.io.File;
 import java.io.IOException;
