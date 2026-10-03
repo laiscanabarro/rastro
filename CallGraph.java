@@ -1,0 +1,146 @@
+package tcc.impacto;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import spoon.Launcher;
+import spoon.reflect.CtModel;
+import spoon.reflect.code.CtAbstractInvocation;
+import spoon.reflect.cu.SourcePosition;
+import spoon.reflect.declaration.CtConstructor;
+import spoon.reflect.declaration.CtElement;
+import spoon.reflect.declaration.CtExecutable;
+import spoon.reflect.declaration.CtMethod;
+import spoon.reflect.declaration.ParentNotInitializedException;
+import spoon.reflect.reference.CtExecutableReference;
+import spoon.reflect.visitor.filter.TypeFilter;
+
+/**
+ * Simple call graph: edges point from callees to callers. Keys use the format "package.Class#signature".
+ * Known limitation: does not resolve dynamic dispatch (interfaces/overrides), reflection, or dependency injection.
+ */
+public class CallGraph {
+
+    private final CtModel model;
+    private final Map<String, CtExecutable<?>> declared = new HashMap<>();
+    private final Map<String, Set<String>> callers = new HashMap<>();
+
+    public CallGraph(File repoDir) {
+        Launcher launcher = new Launcher();
+        for (String dir : List.of("src/main/java", "src/test/java")) {
+            File f = new File(repoDir, dir);
+            if (f.isDirectory()) {
+                launcher.addInputResource(f.getPath());
+            }
+        }
+        launcher.getEnvironment().setNoClasspath(true);   // Allow unresolved dependencies
+        launcher.getEnvironment().setComplianceLevel(17);
+        launcher.getEnvironment().setCommentEnabled(false);
+        this.model = launcher.buildModel();
+        build();
+    }
+
+    private void build() {
+        for (CtMethod<?> m : model.getElements(new TypeFilter<>(CtMethod.class))) {
+            declared.put(key(m.getReference()), m);
+        }
+        for (CtConstructor<?> c : model.getElements(new TypeFilter<>(CtConstructor.class))) {
+            declared.put(key(c.getReference()), c);
+        }
+
+        for (CtAbstractInvocation<?> inv : model.getElements(new TypeFilter<>(CtAbstractInvocation.class))) {
+            CtElement caller = enclosingExecutable((CtElement) inv);
+            if (caller == null || inv.getExecutable() == null) {
+                continue;
+            }
+            String calleeKey = key(inv.getExecutable());
+            String callerKey = key(((CtExecutable<?>) caller).getReference());
+            callers.computeIfAbsent(calleeKey, k -> new HashSet<>()).add(callerKey);
+        }
+    }
+
+    private static CtElement enclosingExecutable(CtElement e) {
+        try {
+            CtElement p = e.getParent(CtMethod.class);
+            if (p == null) {
+                p = e.getParent(CtConstructor.class);
+            }
+            return p;
+        } catch (ParentNotInitializedException ex) {
+            return null;
+        }
+    }
+
+    private static String key(CtExecutableReference<?> ref) {
+        if (ref.getDeclaringType() == null) {
+            return ref.getSignature();
+        }
+        return ref.getDeclaringType().getQualifiedName() + "#" + ref.getSignature();
+    }
+
+    /** Methods/constructors declared in 'file' whose line range contains any of the 'lines'. */
+    public Set<String> methodsAt(Path file, Set<Integer> lines) {
+        Set<String> result = new TreeSet<>();
+        for (Map.Entry<String, CtExecutable<?>> e : declared.entrySet()) {
+            SourcePosition p = e.getValue().getPosition();
+            if (!p.isValidPosition() || p.getFile() == null) {
+                continue;
+            }
+            if (!p.getFile().toPath().toAbsolutePath().normalize().equals(file)) {
+                continue;
+            }
+            for (int line : lines) {
+                if (line >= p.getLine() && line <= p.getEndLine()) {
+                    result.add(e.getKey());
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    /** BFS through callers. Returns key -> depth (1 = direct caller). */
+    public Map<String, Integer> transitiveCallers(String start) {
+        Map<String, Integer> depth = new LinkedHashMap<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(start);
+        Set<String> seen = new HashSet<>(List.of(start));
+        Map<String, Integer> level = new HashMap<>();
+        level.put(start, 0);
+
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            for (String c : callers.getOrDefault(cur, Set.of())) {
+                if (seen.add(c)) {
+                    int d = level.get(cur) + 1;
+                    level.put(c, d);
+                    depth.put(c, d);
+                    queue.add(c);
+                }
+            }
+        }
+        return depth;
+    }
+
+    public boolean isTest(String key) {
+        CtExecutable<?> ex = declared.get(key);
+        if (ex == null || !ex.getPosition().isValidPosition() || ex.getPosition().getFile() == null) {
+            return false;
+        }
+        return ex.getPosition().getFile().getPath().replace('\\', '/').contains("/src/test/");
+    }
+
+    public int declaredCount() {
+        return declared.size();
+    }
+}
