@@ -35,15 +35,16 @@ public class CallGraph {
     private final Map<String, CtExecutable<?>> declared = new HashMap<>();
     private final Map<String, Set<String>> callers = new HashMap<>();
 
-    public CallGraph(File repoDir) {
+    public CallGraph(File repoDir, String[] classpath) {
         Launcher launcher = new Launcher();
         for (String dir : List.of("src/main/java", "src/test/java")) {
             File f = new File(repoDir, dir);
-            if (f.isDirectory()) {
-                launcher.addInputResource(f.getPath());
-            }
+            if (f.isDirectory()) launcher.addInputResource(f.getPath());
         }
-        launcher.getEnvironment().setNoClasspath(true);   // Allow unresolved dependencies
+        if (classpath != null && classpath.length > 0) {
+            launcher.getEnvironment().setSourceClasspath(classpath);
+        }
+        launcher.getEnvironment().setNoClasspath(true);
         launcher.getEnvironment().setComplianceLevel(17);
         launcher.getEnvironment().setCommentEnabled(false);
         this.model = launcher.buildModel();
@@ -142,17 +143,5 @@ public class CallGraph {
 
     public int declaredCount() {
         return declared.size();
-    }
-
-    public void debugDump(Path file) {
-        String name = file.getFileName().toString();
-        System.out.println("  expected path: " + file);
-        declared.forEach((k, ex) -> {
-            SourcePosition p = ex.getPosition();
-            if (p.isValidPosition() && p.getFile() != null && p.getFile().getName().equals(name)) {
-                System.out.println("  spoon: " + p.getFile().toPath().toAbsolutePath().normalize()
-                        + " [" + p.getLine() + "-" + p.getEndLine() + "] " + k);
-            }
-        });
     }
 }

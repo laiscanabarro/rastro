@@ -1,6 +1,7 @@
 package changeimpact;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
@@ -19,18 +20,23 @@ public class Main {
         Map<String, Set<Integer>> changed = GitDiff.changedLines(repo, base);
         System.out.println("Changed .java files: " + changed.size());
         if (changed.isEmpty()) {
+            System.exit(0);
             return;
         }
 
         System.out.println("Building model with Spoon (this may take a while)...");
-        CallGraph graph = new CallGraph(repo);
+        String[] classpath = null;
+        if (args.length > 2) {
+            String cp = Files.readString(Path.of(args[2])).trim();
+            classpath = cp.split(File.pathSeparator);
+        }
+        CallGraph graph = new CallGraph(repo, classpath);
         System.out.println("Methods/constructors in model: " + graph.declaredCount());
 
         Set<String> changedMethods = new TreeSet<>();
         for (Map.Entry<String, Set<Integer>> e : changed.entrySet()) {
             Path file = repo.toPath().resolve(e.getKey()).toAbsolutePath().normalize();
             System.out.println("Changed: " + e.getKey() + " -> lines " + e.getValue());
-            graph.debugDump(file);
             changedMethods.addAll(graph.methodsAt(file, e.getValue()));
         }
 
