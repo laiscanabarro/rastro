@@ -16,6 +16,7 @@ import java.util.TreeSet;
 import spoon.Launcher;
 import spoon.reflect.CtModel;
 import spoon.reflect.code.CtAbstractInvocation;
+import spoon.reflect.code.CtExecutableReferenceExpression;
 import spoon.reflect.cu.SourcePosition;
 import spoon.reflect.declaration.CtConstructor;
 import spoon.reflect.declaration.CtElement;
@@ -65,6 +66,16 @@ public class CallGraph {
                 continue;
             }
             String calleeKey = key(inv.getExecutable());
+            String callerKey = key(((CtExecutable<?>) caller).getReference());
+            callers.computeIfAbsent(calleeKey, k -> new HashSet<>()).add(callerKey);
+        }
+
+        for (CtExecutableReferenceExpression<?, ?> ref : model.getElements(new TypeFilter<>(CtExecutableReferenceExpression.class))) {
+            CtElement caller = enclosingExecutable(ref);
+            if (caller == null || ref.getExecutable() == null) {
+                continue;
+            }
+            String calleeKey = key(ref.getExecutable());
             String callerKey = key(((CtExecutable<?>) caller).getReference());
             callers.computeIfAbsent(calleeKey, k -> new HashSet<>()).add(callerKey);
         }
@@ -134,11 +145,19 @@ public class CallGraph {
     }
 
     public boolean isTest(String key) {
+        return isInSourceDirectory(key, "/src/test/");
+    }
+
+    public boolean isApplication(String key) {
+        return isInSourceDirectory(key, "/src/main/");
+    }
+
+    private boolean isInSourceDirectory(String key, String sourceDirectory) {
         CtExecutable<?> ex = declared.get(key);
         if (ex == null || !ex.getPosition().isValidPosition() || ex.getPosition().getFile() == null) {
             return false;
         }
-        return ex.getPosition().getFile().getPath().replace('\\', '/').contains("/src/test/");
+        return ex.getPosition().getFile().getPath().replace('\\', '/').contains(sourceDirectory);
     }
 
     public int declaredCount() {

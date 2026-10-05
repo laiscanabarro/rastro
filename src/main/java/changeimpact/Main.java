@@ -5,13 +5,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 public class Main {
 
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
-            System.err.println("Usage: Main <repository-path> [base-ref (default: origin/main)]");
             System.exit(1);
         }
         File repo = new File(args[0]).getAbsoluteFile();
@@ -24,14 +24,12 @@ public class Main {
             return;
         }
 
-        System.out.println("Building model with Spoon (this may take a while)...");
         String[] classpath = null;
         if (args.length > 2) {
             String cp = Files.readString(Path.of(args[2])).trim();
             classpath = cp.split(File.pathSeparator);
         }
         CallGraph graph = new CallGraph(repo, classpath);
-        System.out.println("Methods/constructors in model: " + graph.declaredCount());
 
         Set<String> changedMethods = new TreeSet<>();
         for (Map.Entry<String, Set<Integer>> e : changed.entrySet()) {
@@ -43,10 +41,21 @@ public class Main {
         System.out.println("\nChanged methods: " + changedMethods.size());
         for (String m : changedMethods) {
             Map<String, Integer> callers = graph.transitiveCallers(m);
-            long tests = callers.keySet().stream().filter(graph::isTest).count();
+            Map<String, Integer> applicationCallers = new TreeMap<>();
+            Map<String, Integer> testCallers = new TreeMap<>();
+            callers.forEach((key, depth) -> {
+                if (graph.isTest(key)) {
+                    testCallers.put(key, depth);
+                } else if (graph.isApplication(key)) {
+                    applicationCallers.put(key, depth);
+                }
+            });
             System.out.println("\n* " + m);
-            System.out.println("  Transitive callers: " + callers.size() + " (tests: " + tests + ")");
-            callers.forEach((k, d) -> System.out.println("    [" + d + "] " + k + (graph.isTest(k) ? "  (test)" : "")));
+            System.out.println("  Transitive callers: " + callers.size());
+            System.out.println("  Application callers: " + applicationCallers.size());
+            applicationCallers.forEach((k, d) -> System.out.println("    [" + d + "] " + k));
+            System.out.println("  Test callers: " + testCallers.size());
+            testCallers.forEach((k, d) -> System.out.println("    [" + d + "] " + k));
         }
     }
 }
