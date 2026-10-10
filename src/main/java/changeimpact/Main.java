@@ -11,13 +11,22 @@ import java.util.TreeSet;
 public class Main {
 
     public static void main(String[] args) throws Exception {
-        if (args.length < 1) {
+        if (args.length < 2) {
+            System.err.println("Usage: <repository> <base-ref> [classpath-file]");
             System.exit(1);
+            return;
         }
         File repo = new File(args[0]).getAbsoluteFile();
-        String base = args.length > 1 ? args[1] : "origin/main";
+        String base = args[1];
 
-        Map<String, Set<Integer>> changed = GitDiff.changedLines(repo, base);
+        Map<String, Set<Integer>> changed;
+        try {
+            changed = GitDiff.changedLines(repo, base);
+        } catch (IllegalArgumentException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+            return;
+        }
         System.out.println("Changed .java files: " + changed.size());
         if (changed.isEmpty()) {
             System.exit(0);

@@ -32,9 +32,12 @@ public class GitDiff {
              RevWalk walk = new RevWalk(repo)) {
 
             ObjectId headId = repo.resolve("HEAD");
+            if (headId == null) {
+                throw new IllegalArgumentException("Reference 'HEAD' not found (repository has no commits).");
+            }
             ObjectId baseId = repo.resolve(baseRef);
-            if (headId == null || baseId == null) {
-                throw new IllegalArgumentException("Reference not found (HEAD or '" + baseRef + "')");
+            if (baseId == null) {
+                throw new IllegalArgumentException("Base reference '" + baseRef + "' not found.");
             }
 
             RevCommit head = walk.parseCommit(headId);
