@@ -26,6 +26,12 @@
       <artifactId>org.eclipse.jgit</artifactId>
       <version>6.10.0.202406032230-r</version>
     </dependency>
+    <!-- Silences the SLF4J warning from JGit (no logging backend needed) -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>1.7.36</version>
+    </dependency>
   </dependencies>
 
   <build>

@@ -28,7 +28,17 @@ public class GitDiff {
     public static Map<String, Set<Integer>> changedLines(File repoDir, String baseRef) throws IOException {
         Map<String, Set<Integer>> result = new TreeMap<>();
 
-        try (Repository repo = new FileRepositoryBuilder().findGitDir(repoDir).build();
+        FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(repoDir);
+        if (builder.getGitDir() == null) {
+            throw new IllegalArgumentException("'" + repoDir + "' is not a Git repository.");
+        }
+        // CallGraph resolves src/main/java and src/test/java from repoDir, so it must be the repository root
+        if (!new File(repoDir, ".git").exists()) {
+            throw new IllegalArgumentException("'" + repoDir + "' is not the repository root (try '"
+                    + builder.getGitDir().getParentFile() + "').");
+        }
+
+        try (Repository repo = builder.build();
              RevWalk walk = new RevWalk(repo)) {
 
             ObjectId headId = repo.resolve("HEAD");
