@@ -13,10 +13,10 @@ import java.util.TreeSet;
  */
 public class FileComparison {
 
-    public record Counts(int onlyGraph, int onlyCoChange, int both) {}
+    public record Overlap(Set<String> onlyGraph, Set<String> onlyCoChange, Set<String> both) {}
 
-    public final Counts application;
-    public final Counts test;
+    public final Overlap application;
+    public final Overlap test;
     public final int discardedCoChange;
     public final int topInGraph;
     public final int topSize;
@@ -88,17 +88,17 @@ public class FileComparison {
         return filtered;
     }
 
-    private static Counts compare(Set<String> graphFiles, Set<String> coChangeFiles) {
-        Set<String> both = new HashSet<>(graphFiles);
+    private static Overlap compare(Set<String> graphFiles, Set<String> coChangeFiles) {
+        Set<String> both = new TreeSet<>(graphFiles);
         both.retainAll(coChangeFiles);
 
-        Set<String> onlyGraph = new HashSet<>(graphFiles);
+        Set<String> onlyGraph = new TreeSet<>(graphFiles);
         onlyGraph.removeAll(coChangeFiles);
 
-        Set<String> onlyCoChange = new HashSet<>(coChangeFiles);
+        Set<String> onlyCoChange = new TreeSet<>(coChangeFiles);
         onlyCoChange.removeAll(graphFiles);
 
-        return new Counts(onlyGraph.size(), onlyCoChange.size(), both.size());
+        return new Overlap(onlyGraph, onlyCoChange, both);
     }
 
     static boolean isTest(String path) {

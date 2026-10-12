@@ -102,12 +102,23 @@ public class Main {
                     coChange.coChanged(file, MIN_SUPPORT), existingFiles, TOP_CO_CHANGES);
             System.out.println("\n* " + file);
             System.out.println("                 only graph   only co-change   both");
-            System.out.printf("    application  %10d   %14d   %4d%n",
-                    cmp.application.onlyGraph(), cmp.application.onlyCoChange(), cmp.application.both());
-            System.out.printf("    test         %10d   %14d   %4d%n",
-                    cmp.test.onlyGraph(), cmp.test.onlyCoChange(), cmp.test.both());
+            System.out.printf("    application  %10d   %14d   %4d%n", cmp.application.onlyGraph().size(),
+                    cmp.application.onlyCoChange().size(), cmp.application.both().size());
+            System.out.printf("    test         %10d   %14d   %4d%n", cmp.test.onlyGraph().size(),
+                    cmp.test.onlyCoChange().size(), cmp.test.both().size());
             System.out.println("  Co-changed files no longer existing (discarded): " + cmp.discardedCoChange);
             System.out.println("  Top " + cmp.topSize + " co-changed files also in the graph: " + cmp.topInGraph);
+            printFiles("Application, only graph", cmp.application.onlyGraph());
+            printFiles("Application, only co-change", cmp.application.onlyCoChange());
+            printFiles("Application, both", cmp.application.both());
+            printFiles("Test, only graph", cmp.test.onlyGraph());
+            printFiles("Test, only co-change", cmp.test.onlyCoChange());
+            printFiles("Test, both", cmp.test.both());
         }
+    }
+
+    private static void printFiles(String title, Set<String> files) {
+        System.out.println("  " + title + ": " + files.size());
+        files.forEach(f -> System.out.println("    " + f));
     }
 }
