@@ -37,8 +37,7 @@ public class CoChange {
      * @param maxFilesPerCommit commits with more .java files than this are skipped (mass reformatting/renaming)
      */
     public CoChange(Repository repo, ObjectId end, EntityExtractor extractor, int maxFilesPerCommit) throws IOException {
-        try (RevWalk walk = new RevWalk(repo);
-                DiffFormatter df = new DiffFormatter(DisabledOutputStream.INSTANCE)) {
+        try (RevWalk walk = new RevWalk(repo); DiffFormatter df = new DiffFormatter(DisabledOutputStream.INSTANCE)) {
             walk.sort(RevSort.TOPO);
             walk.markStart(walk.parseCommit(end));
 
@@ -59,7 +58,7 @@ public class CoChange {
                         javaEntries.add(entry);
                     }
                 }
-                if (javaEntries.size() > maxFilesPerCommit) {
+                if (javaEntries.isEmpty() || javaEntries.size() > maxFilesPerCommit) {
                     continue;
                 }
                 count(extractor.changedEntities(df, javaEntries));

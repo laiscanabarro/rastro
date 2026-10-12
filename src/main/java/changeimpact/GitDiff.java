@@ -2,6 +2,7 @@ package changeimpact;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -16,6 +17,8 @@ import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.revwalk.filter.RevFilter;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.treewalk.filter.PathSuffixFilter;
 import org.eclipse.jgit.util.io.DisabledOutputStream;
 
 /** Reads the diff between the merge base of HEAD and baseRef and HEAD. Considers commits only, not the working tree. */
@@ -55,6 +58,21 @@ public class GitDiff {
             RevCommit mergeBase = walk.next();
             return (mergeBase != null) ? mergeBase.getId() : base.getId();
         }
+    }
+
+    /** .java files (repository-relative paths, using '/') that exist in 'commit'. */
+    public static Set<String> javaFilesAt(Repository repo, ObjectId commit) throws IOException {
+        Set<String> result = new HashSet<>();
+        try (RevWalk walk = new RevWalk(repo);
+             TreeWalk tree = new TreeWalk(repo)) {
+            tree.addTree(walk.parseCommit(commit).getTree());
+            tree.setRecursive(true);
+            tree.setFilter(PathSuffixFilter.create(".java"));
+            while (tree.next()) {
+                result.add(tree.getPathString());
+            }
+        }
+        return result;
     }
 
     public static Map<String, Set<Integer>> changedLines(Repository repo, ObjectId mergeBase) throws IOException {

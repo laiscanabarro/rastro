@@ -53,10 +53,13 @@ public class Main {
         CallGraph graph = new CallGraph(repo, classpath);
 
         Set<String> changedMethods = new TreeSet<>();
+        Map<String, Set<String>> changedMethodsPerFile = new TreeMap<>();
         for (Map.Entry<String, Set<Integer>> e : changed.entrySet()) {
             Path file = repo.toPath().resolve(e.getKey()).toAbsolutePath().normalize();
             System.out.println("Changed: " + e.getKey() + " -> lines " + e.getValue());
-            changedMethods.addAll(graph.methodsAt(file, e.getValue()));
+            Set<String> methods = graph.methodsAt(file, e.getValue());
+            changedMethods.addAll(methods);
+            changedMethodsPerFile.put(e.getKey(), methods);
         }
 
         System.out.println("\nChanged methods: " + changedMethods.size());
@@ -80,6 +83,7 @@ public class Main {
         }
 
         CoChange coChange = new CoChange(git, mergeBase, new FileExtractor(), MAX_FILES_PER_COMMIT);
+        Set<String> existingFiles = GitDiff.javaFilesAt(git, mergeBase);
         git.close();
         System.out.println("\nCo-change (" + coChange.analyzedCommits() + " commits analyzed, up to "
                 + mergeBase.abbreviate(7).name() + ")");
@@ -89,6 +93,21 @@ public class Main {
             for (CoChange.Result r : results.subList(0, Math.min(TOP_CO_CHANGES, results.size()))) {
                 System.out.printf(Locale.ROOT, "    %.2f  %3d  %s%n", r.confidence(), r.support(), r.entity());
             }
+        }
+
+        System.out.println("\nCall graph x co-change (files)");
+        for (String file : changed.keySet()) {
+            FileComparison cmp = new FileComparison(file,
+                    FileComparison.graphFiles(graph, changedMethodsPerFile.get(file)),
+                    coChange.coChanged(file, MIN_SUPPORT), existingFiles, TOP_CO_CHANGES);
+            System.out.println("\n* " + file);
+            System.out.println("                 only graph   only co-change   both");
+            System.out.printf("    application  %10d   %14d   %4d%n",
+                    cmp.application.onlyGraph(), cmp.application.onlyCoChange(), cmp.application.both());
+            System.out.printf("    test         %10d   %14d   %4d%n",
+                    cmp.test.onlyGraph(), cmp.test.onlyCoChange(), cmp.test.both());
+            System.out.println("  Co-changed files no longer existing (discarded): " + cmp.discardedCoChange);
+            System.out.println("  Top " + cmp.topSize + " co-changed files also in the graph: " + cmp.topInGraph);
         }
     }
 }

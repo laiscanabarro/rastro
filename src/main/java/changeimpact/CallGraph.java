@@ -31,15 +31,19 @@ import spoon.reflect.visitor.filter.TypeFilter;
  */
 public class CallGraph {
 
+    private final Path root;
     private final CtModel model;
     private final Map<String, CtExecutable<?>> declared = new HashMap<>();
     private final Map<String, Set<String>> callers = new HashMap<>();
 
     public CallGraph(File repoDir, String[] classpath) {
+        this.root = repoDir.toPath().toAbsolutePath().normalize();
         Launcher launcher = new Launcher();
         for (String dir : List.of("src/main/java", "src/test/java")) {
             File f = new File(repoDir, dir);
-            if (f.isDirectory()) launcher.addInputResource(f.getPath());
+            if (f.isDirectory()) {
+                launcher.addInputResource(f.getPath());
+            }
         }
         if (classpath != null && classpath.length > 0) {
             launcher.getEnvironment().setSourceClasspath(classpath);
@@ -141,6 +145,19 @@ public class CallGraph {
             }
         }
         return depth;
+    }
+
+    /**
+     * File where 'key' is declared, as a repository-relative path using '/' (same format as GitDiff and the
+     * file-level co-change), or null if the key is not declared in the model.
+     */
+    public String fileOf(String key) {
+        CtExecutable<?> ex = declared.get(key);
+        if (ex == null || !ex.getPosition().isValidPosition() || ex.getPosition().getFile() == null) {
+            return null;
+        }
+        Path file = ex.getPosition().getFile().toPath().toAbsolutePath().normalize();
+        return root.relativize(file).toString().replace('\\', '/');
     }
 
     public boolean isTest(String key) {
