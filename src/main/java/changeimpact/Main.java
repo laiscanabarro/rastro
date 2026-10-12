@@ -18,6 +18,8 @@ public class Main {
     private static final int MAX_FILES_PER_COMMIT = 30;
     private static final int MIN_SUPPORT = 1;
     private static final int TOP_CO_CHANGES = 10;
+    private static final int REPORT_MIN_SUPPORT = 2;
+    private static final int REPORT_MAX_TESTS = 10;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
@@ -114,6 +116,15 @@ public class Main {
             printFiles("Test, only graph", cmp.test.onlyGraph());
             printFiles("Test, only co-change", cmp.test.onlyCoChange());
             printFiles("Test, both", cmp.test.both());
+        }
+
+        RankingStrategy ranking = new TieredRanking();
+        System.out.println("\n========== Impact report ==========");
+        for (String file : changed.keySet()) {
+            Set<String> methods = changedMethodsPerFile.get(file);
+            List<ImpactReport.ImpactedFile> candidates = ImpactReport.candidates(file, graph, methods,
+                    coChange.coChanged(file, REPORT_MIN_SUPPORT), existingFiles, REPORT_MIN_SUPPORT);
+            ImpactReport.print(file, methods, ranking.rank(candidates), coChange.commits(file), REPORT_MAX_TESTS);
         }
     }
 
