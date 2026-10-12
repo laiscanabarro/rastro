@@ -21,13 +21,8 @@ import org.eclipse.jgit.util.io.DisabledOutputStream;
 /** Reads the diff between the merge base of HEAD and baseRef and HEAD. Considers commits only, not the working tree. */
 public class GitDiff {
 
-    /**
-     * @return .java file (repository-relative path, using '/') -> changed lines
-     *         (line numbers in the new file, 1-based)
-     */
-    public static Map<String, Set<Integer>> changedLines(File repoDir, String baseRef) throws IOException {
-        Map<String, Set<Integer>> result = new TreeMap<>();
-
+    /** Opens the repository whose root is repoDir. The caller must close it. */
+    public static Repository open(File repoDir) throws IOException {
         FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(repoDir);
         if (builder.getGitDir() == null) {
             throw new IllegalArgumentException("'" + repoDir + "' is not a Git repository.");
@@ -37,53 +32,59 @@ public class GitDiff {
             throw new IllegalArgumentException("'" + repoDir + "' is not the repository root (try '"
                     + builder.getGitDir().getParentFile() + "').");
         }
+        return builder.build();
+    }
 
-        try (Repository repo = builder.build();
-             RevWalk walk = new RevWalk(repo)) {
+    /** Merge base of HEAD and baseRef, i.e. the last commit before the analyzed change. */
+    public static ObjectId mergeBase(Repository repo, String baseRef) throws IOException {
+        ObjectId headId = repo.resolve("HEAD");
+        if (headId == null) {
+            throw new IllegalArgumentException("Reference 'HEAD' not found (repository has no commits).");
+        }
+        ObjectId baseId = repo.resolve(baseRef);
+        if (baseId == null) {
+            throw new IllegalArgumentException("Base reference '" + baseRef + "' not found.");
+        }
 
-            ObjectId headId = repo.resolve("HEAD");
-            if (headId == null) {
-                throw new IllegalArgumentException("Reference 'HEAD' not found (repository has no commits).");
-            }
-            ObjectId baseId = repo.resolve(baseRef);
-            if (baseId == null) {
-                throw new IllegalArgumentException("Base reference '" + baseRef + "' not found.");
-            }
-
+        try (RevWalk walk = new RevWalk(repo)) {
             RevCommit head = walk.parseCommit(headId);
             RevCommit base = walk.parseCommit(baseId);
             walk.setRevFilter(RevFilter.MERGE_BASE);
             walk.markStart(head);
             walk.markStart(base);
             RevCommit mergeBase = walk.next();
-            String mergeBaseName = (mergeBase != null) ? mergeBase.getName() : base.getName();
+            return (mergeBase != null) ? mergeBase.getId() : base.getId();
+        }
+    }
 
-            ObjectId oldTree = repo.resolve(mergeBaseName + "^{tree}");
-            ObjectId newTree = repo.resolve("HEAD^{tree}");
+    public static Map<String, Set<Integer>> changedLines(Repository repo, ObjectId mergeBase) throws IOException {
+        Map<String, Set<Integer>> result = new TreeMap<>();
 
-            try (DiffFormatter df = new DiffFormatter(DisabledOutputStream.INSTANCE)) {
-                df.setRepository(repo);
-                df.setDetectRenames(true);
+        ObjectId oldTree = repo.resolve(mergeBase.getName() + "^{tree}");
+        ObjectId newTree = repo.resolve("HEAD^{tree}");
 
-                for (DiffEntry entry : df.scan(oldTree, newTree)) {
-                    if (entry.getChangeType() == DiffEntry.ChangeType.DELETE) {
-                        continue;
-                    }
-                    String path = entry.getNewPath();
-                    if (!path.endsWith(".java")) {
-                        continue;
-                    }
+        try (DiffFormatter df = new DiffFormatter(DisabledOutputStream.INSTANCE)) {
+            df.setRepository(repo);
+            df.setDetectRenames(true);
 
-                    Set<Integer> lines = new TreeSet<>();
-                    for (Edit edit : df.toFileHeader(entry).toEditList()) {
-                        int begin = edit.getBeginB() + 1;           // JGit uses zero-based indexing
-                        int end = Math.max(edit.getEndB(), begin);  // For pure deletions, mark the following line
-                        for (int l = begin; l <= end; l++) {
-                            lines.add(l);
-                        }
-                    }
-                    result.put(path, lines);
+            for (DiffEntry entry : df.scan(oldTree, newTree)) {
+                if (entry.getChangeType() == DiffEntry.ChangeType.DELETE) {
+                    continue;
                 }
+                String path = entry.getNewPath();
+                if (!path.endsWith(".java")) {
+                    continue;
+                }
+
+                Set<Integer> lines = new TreeSet<>();
+                for (Edit edit : df.toFileHeader(entry).toEditList()) {
+                    int begin = edit.getBeginB() + 1;           // JGit uses zero-based indexing
+                    int end = Math.max(edit.getEndB(), begin);  // For pure deletions, mark the following line
+                    for (int l = begin; l <= end; l++) {
+                        lines.add(l);
+                    }
+                }
+                result.put(path, lines);
             }
         }
         return result;

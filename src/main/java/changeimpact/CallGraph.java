@@ -3,7 +3,6 @@ package changeimpact;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -158,9 +157,5 @@ public class CallGraph {
             return false;
         }
         return ex.getPosition().getFile().getPath().replace('\\', '/').contains(sourceDirectory);
-    }
-
-    public int declaredCount() {
-        return declared.size();
     }
 }

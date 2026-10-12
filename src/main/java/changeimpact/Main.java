@@ -3,12 +3,21 @@ package changeimpact;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Repository;
+
 public class Main {
+
+    private static final int MAX_FILES_PER_COMMIT = 30;
+    private static final int MIN_SUPPORT = 1;
+    private static final int TOP_CO_CHANGES = 10;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
@@ -19,14 +28,17 @@ public class Main {
         File repo = new File(args[0]).getAbsoluteFile();
         String base = args[1];
 
-        Map<String, Set<Integer>> changed;
+        Repository git;
+        ObjectId mergeBase;
         try {
-            changed = GitDiff.changedLines(repo, base);
+            git = GitDiff.open(repo);
+            mergeBase = GitDiff.mergeBase(git, base);
         } catch (IllegalArgumentException e) {
             System.err.println(e.getMessage());
             System.exit(1);
             return;
         }
+        Map<String, Set<Integer>> changed = GitDiff.changedLines(git, mergeBase);
         System.out.println("Changed .java files: " + changed.size());
         if (changed.isEmpty()) {
             System.exit(0);
@@ -65,6 +77,18 @@ public class Main {
             applicationCallers.forEach((k, d) -> System.out.println("    [" + d + "] " + k));
             System.out.println("  Test callers: " + testCallers.size());
             testCallers.forEach((k, d) -> System.out.println("    [" + d + "] " + k));
+        }
+
+        CoChange coChange = new CoChange(git, mergeBase, new FileExtractor(), MAX_FILES_PER_COMMIT);
+        git.close();
+        System.out.println("\nCo-change (" + coChange.analyzedCommits() + " commits analyzed, up to "
+                + mergeBase.abbreviate(7).name() + ")");
+        for (String file : changed.keySet()) {
+            List<CoChange.Result> results = coChange.coChanged(file, MIN_SUPPORT);
+            System.out.println("\n* " + file + " (changed in " + coChange.commits(file) + " commits)");
+            for (CoChange.Result r : results.subList(0, Math.min(TOP_CO_CHANGES, results.size()))) {
+                System.out.printf(Locale.ROOT, "    %.2f  %3d  %s%n", r.confidence(), r.support(), r.entity());
+            }
         }
     }
 }
