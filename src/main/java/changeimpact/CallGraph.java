@@ -84,7 +84,7 @@ public class CallGraph {
         }
     }
 
-    private static CtElement enclosingExecutable(CtElement e) {
+   public static CtElement enclosingExecutable(CtElement e) {
         try {
             CtElement p = e.getParent(CtMethod.class);
             if (p == null) {
@@ -96,7 +96,7 @@ public class CallGraph {
         }
     }
 
-    private static String key(CtExecutableReference<?> ref) {
+   public static String key(CtExecutableReference<?> ref) {
         if (ref.getDeclaringType() == null) {
             return ref.getSignature();
         }
@@ -126,6 +126,11 @@ public class CallGraph {
 
     /** BFS through callers. Returns key -> depth (1 = direct caller). */
     public Map<String, Integer> transitiveCallers(String start) {
+        return transitiveCallers(start, Map.of());
+    }
+
+    /** Same as {@link #transitiveCallers(String)}, also following 'extraCallers' (callee -> callers) edges. */
+    public Map<String, Integer> transitiveCallers(String start, Map<String, Set<String>> extraCallers) {
         Map<String, Integer> depth = new LinkedHashMap<>();
         Deque<String> queue = new ArrayDeque<>();
         queue.add(start);
@@ -135,7 +140,9 @@ public class CallGraph {
 
         while (!queue.isEmpty()) {
             String cur = queue.poll();
-            for (String c : callers.getOrDefault(cur, Set.of())) {
+            Set<String> curCallers = new HashSet<>(callers.getOrDefault(cur, Set.of()));
+            curCallers.addAll(extraCallers.getOrDefault(cur, Set.of()));
+            for (String c : curCallers) {
                 if (seen.add(c)) {
                     int d = level.get(cur) + 1;
                     level.put(c, d);
@@ -158,6 +165,14 @@ public class CallGraph {
         }
         Path file = ex.getPosition().getFile().toPath().toAbsolutePath().normalize();
         return root.relativize(file).toString().replace('\\', '/');
+    }
+
+    public CtModel model() {
+        return model;
+    }
+
+    boolean isDeclared(String key) {
+        return declared.containsKey(key);
     }
 
     public boolean isTest(String key) {
