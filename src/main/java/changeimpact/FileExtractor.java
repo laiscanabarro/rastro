@@ -8,6 +8,7 @@ import java.util.TreeSet;
 
 import org.eclipse.jgit.diff.DiffEntry;
 import org.eclipse.jgit.diff.DiffFormatter;
+import org.eclipse.jgit.revwalk.RevCommit;
 
 /**
  * File-level co-change: each changed .java file is an entity, identified by its repository-relative path.
@@ -18,7 +19,7 @@ public class FileExtractor implements EntityExtractor {
     private final Map<String, String> renamedTo = new HashMap<>();
 
     @Override
-    public Set<String> changedEntities(DiffFormatter df, List<DiffEntry> javaEntries) {
+    public Set<String> changedEntities(RevCommit commit, DiffFormatter df, List<DiffEntry> javaEntries) {
         Set<String> result = new TreeSet<>();
         for (DiffEntry entry : javaEntries) {
             switch (entry.getChangeType()) {

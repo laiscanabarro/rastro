@@ -18,8 +18,8 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.util.io.DisabledOutputStream;
 
 /**
- * Co-change (evolutionary coupling) mined from the history before the analyzed change, as association rules
- * (Zimmermann et al., 2004). The granularity is defined by the {@link EntityExtractor}.
+ * Co-change (evolutionary coupling) mined from the history before the analyzed change, as association rules.
+ * The granularity is defined by the {@link EntityExtractor}.
  */
 public class CoChange {
 
@@ -61,7 +61,7 @@ public class CoChange {
                 if (javaEntries.isEmpty() || javaEntries.size() > maxFilesPerCommit) {
                     continue;
                 }
-                count(extractor.changedEntities(df, javaEntries));
+                count(extractor.changedEntities(commit, df, javaEntries));
             }
         }
     }
