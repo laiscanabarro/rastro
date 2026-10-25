@@ -184,9 +184,16 @@ public class MethodHistory {
             if (!p.isValidPosition() || p.getFile() == null) {
                 continue;
             }
+            String key;
+            try {
+                key = CallGraph.key(ex.getReference());
+            } catch (RuntimeException e) {
+                // A method recovered from a syntax error may lack its type (getReference throws); skip just it
+                parseFailures++;
+                continue;
+            }
             String path = root.toAbsolutePath().relativize(p.getFile().toPath().toAbsolutePath()).toString().replace('\\', '/');
-            result.computeIfAbsent(path, k -> new ArrayList<>())
-                    .add(new MethodSpan(CallGraph.key(ex.getReference()), p.getLine(), p.getEndLine()));
+            result.computeIfAbsent(path, k -> new ArrayList<>()).add(new MethodSpan(key, p.getLine(), p.getEndLine()));
         }
         return result;
     }
