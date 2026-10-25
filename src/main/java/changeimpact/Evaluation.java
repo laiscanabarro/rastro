@@ -159,7 +159,7 @@ public class Evaluation {
     }
 
     private void evaluate(Sample sample, PrintWriter out) throws IOException {
-        Path source = extractSources(sample.parent());
+        Path source = extractSources(repo, sample.parent());
         try {
             CallGraph graph = new CallGraph(source.toFile(), classpath);
             CoChange coChange = new CoChange(repo, sample.parent(), new FileExtractor(), MAX_FILES_PER_COMMIT);
@@ -295,7 +295,7 @@ public class Evaluation {
     }
 
     /** Writes the parent's src/main/java and src/test/java .java files to a temporary directory. */
-    private Path extractSources(ObjectId commit) throws IOException {
+    static Path extractSources(Repository repo, ObjectId commit) throws IOException {
         Path dir = Files.createTempDirectory("change-impact-eval").toRealPath();
         try (RevWalk walk = new RevWalk(repo);
              TreeWalk tree = new TreeWalk(repo)) {
@@ -316,7 +316,7 @@ public class Evaluation {
         return dir;
     }
 
-    private static void deleteRecursively(Path dir) throws IOException {
+    static void deleteRecursively(Path dir) throws IOException {
         try (Stream<Path> paths = Files.walk(dir)) {
             for (Path p : paths.sorted(Comparator.reverseOrder()).toList()) {
                 Files.delete(p);

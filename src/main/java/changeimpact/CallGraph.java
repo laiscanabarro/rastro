@@ -199,6 +199,10 @@ public class CallGraph {
         return model;
     }
 
+    Set<String> declaredKeys() {
+        return declared.keySet();
+    }
+
     boolean isDeclared(String key) {
         return declared.containsKey(key);
     }
