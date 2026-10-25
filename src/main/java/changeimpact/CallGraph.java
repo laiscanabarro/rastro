@@ -40,7 +40,10 @@ public class CallGraph {
     public CallGraph(File repoDir, String[] classpath) {
         this.root = repoDir.toPath().toAbsolutePath().normalize();
         Launcher launcher = new Launcher();
-        for (String dir : List.of("src/main/java", "src/test/java")) {
+        // Maven layout (src/main/java, src/test/java); older projects used src/java and src/test
+        boolean oldLayout = !new File(repoDir, "src/main/java").isDirectory();
+        List<String> dirs = oldLayout ? List.of("src/java", "src/test") : List.of("src/main/java", "src/test/java");
+        for (String dir : dirs) {
             File f = new File(repoDir, dir);
             if (f.isDirectory()) {
                 launcher.addInputResource(f.getPath());
@@ -50,7 +53,8 @@ public class CallGraph {
             launcher.getEnvironment().setSourceClasspath(classpath);
         }
         launcher.getEnvironment().setNoClasspath(true);
-        launcher.getEnvironment().setComplianceLevel(17);
+        // Old-layout code predates Java 5 and may use "enum" as an identifier (commons-lang's lang.enum package)
+        launcher.getEnvironment().setComplianceLevel(oldLayout ? 4 : 17);
         launcher.getEnvironment().setCommentEnabled(false);
         this.model = launcher.buildModel();
         build();
@@ -212,7 +216,7 @@ public class CallGraph {
     }
 
     public boolean isApplication(String key) {
-        return isInSourceDirectory(key, "/src/main/");
+        return isInSourceDirectory(key, "/src/main/") || isInSourceDirectory(key, "/src/java/");
     }
 
     private boolean isInSourceDirectory(String key, String sourceDirectory) {

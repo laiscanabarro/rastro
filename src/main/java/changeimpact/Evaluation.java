@@ -294,7 +294,7 @@ public class Evaluation {
         System.out.println("Means ignore undefined values (NaN); 'empty' = queries where the approach predicted nothing.");
     }
 
-    /** Writes the parent's src/main/java and src/test/java .java files to a temporary directory. */
+    /** Writes the parent's .java files under src/ (main and test code, in either layout) to a temporary directory. */
     static Path extractSources(Repository repo, ObjectId commit) throws IOException {
         Path dir = Files.createTempDirectory("change-impact-eval").toRealPath();
         try (RevWalk walk = new RevWalk(repo);
@@ -303,7 +303,8 @@ public class Evaluation {
             tree.setRecursive(true);
             while (tree.next()) {
                 String path = tree.getPathString();
-                if (!path.endsWith(".java") || !(path.startsWith("src/main/java/") || path.startsWith("src/test/java/"))) {
+                // src/main/java and src/test/java, or the older src/java and src/test
+                if (!path.endsWith(".java") || !path.startsWith("src/")) {
                     continue;
                 }
                 Path target = dir.resolve(path);

@@ -106,6 +106,6 @@ public class FileComparison {
     }
 
     static boolean isApplication(String path) {
-        return path.startsWith("src/main/");
+        return path.startsWith("src/main/") || path.startsWith("src/java/");
     }
 }
