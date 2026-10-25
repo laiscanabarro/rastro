@@ -50,3 +50,27 @@ Mede quantos chamadores o call graph perde por chamadas via interface/supertipo 
 ```powershell
 java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.DispatchDiagnostic C:/caminho/para/repositorio C:/caminho/para/classpath.txt "org.apache.commons.csv.CSVParser#nextRecord()"
 ```
+
+### Cache de métodos alterados
+
+O co-change por método lê os métodos alterados de cada commit de um cache incremental. A primeira execução num repositório processa o histórico inteiro (de minutos a uma hora); as seguintes processam só os commits novos. Argumentos: repositório, commit final, arquivo do cache, máximo de commits novos e, opcionalmente, chaves de método para consultar o co-change.
+
+```powershell
+java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.MethodHistory C:/caminho/para/repositorio <commit-final> output/methods-<projeto>.tsv 100000
+```
+
+### Avaliação no ALEXANDRIA e comparação com o ATHENA
+
+Segue o protocolo do ATHENA (Yan et al., FSE 2024): cada método alterado num commit do ALEXANDRIA é uma consulta, e os outros métodos alterados no mesmo commit são a resposta certa. Cada abordagem ordena todos os métodos de aplicação do projeto no commit pai, e as métricas (MRR, MAP, Hit@10) são calculadas como no ATHENA, nos recortes projeto inteiro, mesmo arquivo e outros arquivos. Precisa do cache de métodos do repositório.
+
+Dados esperados em `output/`: o `alexandria.csv` do [repositório do ATHENA](https://github.com/yanyanfu/Athena) em `output/alexandria/` e os resultados publicados do ATHENA (arquivo `results.zip` do pacote de replicação) em `output/athena/<modelo>/athena_<recorte>.csv`.
+
+```powershell
+java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AlexandriaEvaluation output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv output/alexandria-compress.csv output/athena/GraphCodeBERT output/athena/UniXcoder output/athena/TFIDF
+```
+
+Os testes de significância (Wilcoxon pareado com correção de Holm) leem esses resultados:
+
+```powershell
+python analysis/compare.py .
+```
