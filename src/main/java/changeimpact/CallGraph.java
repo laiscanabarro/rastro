@@ -26,7 +26,7 @@ import spoon.reflect.reference.CtExecutableReference;
 import spoon.reflect.visitor.filter.TypeFilter;
 
 /**
- * Simple call graph: edges point from callees to callers. Keys use the format "package.Class#signature".
+ * Simple call graph, kept in both directions (callers and callees). Keys use the format "package.Class#signature".
  * Known limitation: does not resolve dynamic dispatch (interfaces/overrides), reflection, or dependency injection.
  */
 public class CallGraph {
@@ -35,6 +35,7 @@ public class CallGraph {
     private final CtModel model;
     private final Map<String, CtExecutable<?>> declared = new HashMap<>();
     private final Map<String, Set<String>> callers = new HashMap<>();
+    private final Map<String, Set<String>> callees = new HashMap<>();
 
     public CallGraph(File repoDir, String[] classpath) {
         this.root = repoDir.toPath().toAbsolutePath().normalize();
@@ -71,6 +72,7 @@ public class CallGraph {
             String calleeKey = key(inv.getExecutable());
             String callerKey = key(((CtExecutable<?>) caller).getReference());
             callers.computeIfAbsent(calleeKey, k -> new HashSet<>()).add(callerKey);
+            callees.computeIfAbsent(callerKey, k -> new HashSet<>()).add(calleeKey);
         }
 
         for (CtExecutableReferenceExpression<?, ?> ref : model.getElements(new TypeFilter<>(CtExecutableReferenceExpression.class))) {
@@ -81,6 +83,7 @@ public class CallGraph {
             String calleeKey = key(ref.getExecutable());
             String callerKey = key(((CtExecutable<?>) caller).getReference());
             callers.computeIfAbsent(calleeKey, k -> new HashSet<>()).add(callerKey);
+            callees.computeIfAbsent(callerKey, k -> new HashSet<>()).add(calleeKey);
         }
     }
 
@@ -145,6 +148,31 @@ public class CallGraph {
             for (String c : curCallers) {
                 if (seen.add(c)) {
                     int d = level.get(cur) + 1;
+                    level.put(c, d);
+                    depth.put(c, d);
+                    queue.add(c);
+                }
+            }
+        }
+        return depth;
+    }
+
+    /**
+     * BFS through callees: what 'start' calls, up to 'maxDepth' levels (1 = direct callees). Only methods declared
+     * in the model are kept, so calls into the JDK or libraries do not count. Returns key -> depth.
+     */
+    public Map<String, Integer> transitiveCallees(String start, int maxDepth) {
+        Map<String, Integer> depth = new LinkedHashMap<>();
+        Deque<String> queue = new ArrayDeque<>(List.of(start));
+        Map<String, Integer> level = new HashMap<>(Map.of(start, 0));
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            int d = level.get(cur) + 1;
+            if (d > maxDepth) {
+                continue;
+            }
+            for (String c : callees.getOrDefault(cur, Set.of())) {
+                if (declared.containsKey(c) && !level.containsKey(c)) {
                     level.put(c, d);
                     depth.put(c, d);
                     queue.add(c);

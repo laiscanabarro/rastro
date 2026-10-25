@@ -222,12 +222,40 @@ public class Evaluation {
         predictions.put("tiered", paths(new TieredRanking().rank(candidates)));
         predictions.put("depth-first", paths(new DepthFirstRanking().rank(candidates)));
 
+        // Graph in both directions: callers (what may be affected) plus callees up to depth d (what the change
+        // uses, which co-change showed to change together often). "bidir-d-inter" requires co-change agreement.
+        for (int d = 1; d <= 2; d++) {
+            Set<String> calleeFiles = calleeFiles(graph, methods, d);
+            calleeFiles.remove(seed);
+            Set<String> bidir = new TreeSet<>(graphFiles);
+            bidir.addAll(calleeFiles);
+            Set<String> bidirInter = new TreeSet<>(bidir);
+            bidirInter.retainAll(coChanged);
+            predictions.put("callees-" + d, new ArrayList<>(calleeFiles));
+            predictions.put("bidir-" + d, new ArrayList<>(bidir));
+            predictions.put("bidir-" + d + "-inter", new ArrayList<>(bidirInter));
+        }
+
         // Trivial baseline: every other file that exists. Gives the recall any approach gets by "predicting
         // everything" and the precision of guessing, so the other numbers can be judged against the project size.
         Set<String> all = new TreeSet<>(existing);
         all.remove(seed);
         predictions.put("all-files", new ArrayList<>(all));
         return predictions;
+    }
+
+    /** Files declaring the callees (up to maxDepth levels) of the changed methods. */
+    private static Set<String> calleeFiles(CallGraph graph, Set<String> methods, int maxDepth) {
+        Set<String> files = new TreeSet<>();
+        for (String m : methods) {
+            for (String callee : graph.transitiveCallees(m, maxDepth).keySet()) {
+                String file = graph.fileOf(callee);
+                if (file != null) {
+                    files.add(file);
+                }
+            }
+        }
+        return files;
     }
 
     /** precision, recall, f1, P@5, P@10, R@5, R@10 (the @k values only for ranked approaches). */
