@@ -74,3 +74,18 @@ Os testes de significância (Wilcoxon pareado com correção de Holm) leem esses
 ```powershell
 python analysis/compare.py .
 ```
+
+### Experimento com agente no ALEXANDRIA
+
+Mede se o contexto da ferramenta ajuda um agente de código (Claude Code) na mesma tarefa: para uma consulta sorteada por commit, o agente puro e o agente com o relatório da ferramenta devolvem os métodos que mudam junto com o método-semente.
+
+
+```powershell
+java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AlexandriaAgentCases output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv C:/agent-cases output/agent/queries.csv
+```
+
+Rodar o agente (pela assinatura; antes, `claude auth login`)
+
+```powershell
+python analysis/run_agent.py output/agent/queries.csv C:/agent-cases prompts/agent output/agent/runs --limit 3
+```

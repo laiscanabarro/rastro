@@ -1,0 +1,1 @@
+TODO: papel do agente e regras gerais (ver prompts/agent/README.md, itens 1, 2 e 7).

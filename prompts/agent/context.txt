@@ -1,0 +1,7 @@
+TODO: a tarefa, copiada sem mudança do pure.txt.
+
+{{seed}}
+
+TODO: como apresentar o relatório da ferramenta (ver prompts/agent/README.md, item 6).
+
+{{report}}

@@ -199,6 +199,12 @@ public class CallGraph {
         return root.relativize(file).toString().replace('\\', '/');
     }
 
+    /** Source position of a declared method or constructor, or null if it is not declared or has no position. */
+    SourcePosition positionOf(String key) {
+        CtExecutable<?> ex = declared.get(key);
+        return ex == null || !ex.getPosition().isValidPosition() ? null : ex.getPosition();
+    }
+
     public CtModel model() {
         return model;
     }

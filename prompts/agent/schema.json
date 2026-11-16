@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "methods": {
+      "type": "array",
+      "description": "Methods that will most likely change together with the seed method, most likely first",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Path of the file relative to the project root, e.g. src/main/java/org/apache/commons/lang3/StringUtils.java"
+          },
+          "method": {
+            "type": "string",
+            "description": "Method name without parameters; for a constructor, the class name"
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short sentence on why this method is likely to change"
+          }
+        },
+        "required": ["file", "method", "reason"]
+      }
+    }
+  },
+  "required": ["methods"]
+}
