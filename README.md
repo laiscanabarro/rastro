@@ -1,7 +1,7 @@
 # change-impact
 Estimativa de impacto de mudanças em código Java combinando call graph (Spoon) e histórico de co-change (JGit). TCC - UFRGS.
 
-O repositório analisado deve ser um projeto Maven de um único módulo, com o código em `src/main/java` e os testes em `src/test/java` na raiz.
+O repositório analisado deve ser um projeto Maven de um único módulo, com o código em `src/main/java` e os testes em `src/test/java` na raiz. O layout anterior ao Maven (`src/java` e `src/test`) também é aceito.
 
 ## Execução
 
@@ -11,7 +11,7 @@ O programa recebe dois argumentos obrigatórios e um opcional: o caminho do repo
 mvn compile exec:java "-Dexec.args=C:/caminho/para/repositorio origin/main C:/caminho/para/classpath.txt"
 ```
 
-A saída mostra os métodos alterados, os chamadores transitivos (call graph), o co-change de cada arquivo alterado, a comparação grafo × co-change e, no fim, o relatório de impacto: os arquivos de aplicação e de teste ordenados, com o motivo de cada um.
+A saída mostra os métodos alterados, os chamadores transitivos (call graph), o co-change de cada arquivo alterado, a comparação grafo × co-change e, no fim, o relatório de impacto: os arquivos de aplicação e de teste ordenados, com o motivo de cada um. No relatório, o grafo é usado nas duas direções: os chamadores transitivos e os métodos chamados diretamente pela mudança.
 
 O arquivo de classpath deve conter as dependências do projeto analisado. Em projetos Maven, gere-o a partir do diretório do projeto com:
 

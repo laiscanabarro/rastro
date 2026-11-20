@@ -20,6 +20,7 @@ public class Main {
     private static final int TOP_CO_CHANGES = 10;
     private static final int REPORT_MIN_SUPPORT = 2;
     private static final int REPORT_MAX_TESTS = 10;
+    private static final int REPORT_CALLEE_DEPTH = 1;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
@@ -123,7 +124,7 @@ public class Main {
         for (String file : changed.keySet()) {
             Set<String> methods = changedMethodsPerFile.get(file);
             List<ImpactReport.ImpactedFile> candidates = ImpactReport.candidates(file, graph, methods,
-                    coChange.coChanged(file, REPORT_MIN_SUPPORT), existingFiles, REPORT_MIN_SUPPORT);
+                    coChange.coChanged(file, REPORT_MIN_SUPPORT), existingFiles, REPORT_MIN_SUPPORT, REPORT_CALLEE_DEPTH);
             ImpactReport.print(file, methods, ranking.rank(candidates), coChange.commits(file), REPORT_MAX_TESTS);
         }
     }
