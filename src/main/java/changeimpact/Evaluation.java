@@ -44,7 +44,7 @@ public class Evaluation {
     private static final int MAX_FILES_PER_COMMIT = 30;
     private static final int MIN_SUPPORT = 2;
     private static final int[] KS = {5, 10};
-    private static final List<String> RANKED = List.of("co-change", "tiered", "depth-first");
+    private static final List<String> RANKED = List.of("co-change", "tiered", "depth-first", "tiered-bidir");
 
     /** A seed and its changed lines on the parent side of the diff. */
     record Query(String seed, Set<Integer> oldLines) {}
@@ -221,6 +221,9 @@ public class Evaluation {
         predictions.put("intersection", new ArrayList<>(intersection));
         predictions.put("tiered", paths(new TieredRanking().rank(candidates)));
         predictions.put("depth-first", paths(new DepthFirstRanking().rank(candidates)));
+        List<ImpactReport.ImpactedFile> bidirCandidates = ImpactReport.candidates(seed, graph, methods,
+                coChange.coChanged(seed, MIN_SUPPORT), existing, MIN_SUPPORT, 1);
+        predictions.put("tiered-bidir", paths(new TieredRanking().rank(bidirCandidates)));
 
         // Graph in both directions: callers (what may be affected) plus callees up to depth d (what the change
         // uses, which co-change showed to change together often). "bidir-d-inter" requires co-change agreement.
