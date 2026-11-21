@@ -1,3 +1,5 @@
-TODO: a tarefa (ver prompts/agent/README.md, itens 2 a 5). Este texto deve ser idêntico ao início do context.txt.
+A developer is about to change the method below (the seed method). Identify up to 20 other application methods that are most likely to need to change together with it. Rank the methods from most likely to least likely. Do not include the seed method itself or its overloads.
+
+Return each method as a file path relative to the project root, its method name without parameters (use the class name for a constructor), and one short sentence explaining why it is likely to change. Do not include tests or methods outside the application source directories.
 
 {{seed}}
