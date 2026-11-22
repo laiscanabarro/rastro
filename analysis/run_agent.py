@@ -21,6 +21,8 @@ Usage: python analysis/run_agent.py <queries-csv> <cases-dir> <prompts-dir> <run
 import argparse, csv, datetime, hashlib, json, os, subprocess, sys
 
 ALLOWED_TOOLS = ["Read", "Grep", "Glob"]
+# How Claude Code returns the --json-schema answer: not exploration, so neither a problem nor a counted tool call
+ANSWER_TOOL = "StructuredOutput"
 LIMIT_MARKERS = ("usage limit", "rate limit", "limit reached", "hit your limit")
 
 
@@ -51,6 +53,8 @@ def isolation_problems(events, project):
             if block.get("type") != "tool_use":
                 continue
             name, args = block.get("name"), block.get("input", {})
+            if name == ANSWER_TOOL:
+                continue
             if name not in ALLOWED_TOOLS:
                 problems.append(f"tool {name}")
                 continue
@@ -60,6 +64,13 @@ def isolation_problems(events, project):
                     if os.path.commonpath([root, target]) != root:
                         problems.append(f"{name} outside the copy: {args[key]}")
     return problems
+
+
+def exploration_calls(events):
+    """Tool calls the agent made to explore the project (the answer tool does not count)."""
+    return sum(1 for e in events if e.get("type") == "assistant"
+               for b in e.get("message", {}).get("content", [])
+               if b.get("type") == "tool_use" and b.get("name") != ANSWER_TOOL)
 
 
 def run_once(prompt, system, schema, project, args):
@@ -146,8 +157,7 @@ def main():
                     except json.JSONDecodeError:
                         answer = {"unparsed": result.get("result", "")}
                 problems = isolation_problems(events, project)
-                tools = sum(1 for e in events if e.get("type") == "assistant"
-                            for b in e.get("message", {}).get("content", []) if b.get("type") == "tool_use")
+                tools = exploration_calls(events)
                 meta = {
                     "case_id": q["case_id"], "condition": condition, "rep": rep, "claude_code": version,
                     "model": args.model, "effort": args.effort, "started": started.isoformat(timespec="seconds"),
