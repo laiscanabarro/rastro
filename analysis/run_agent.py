@@ -23,7 +23,7 @@ import argparse, csv, datetime, hashlib, json, os, subprocess, sys
 ALLOWED_TOOLS = ["Read", "Grep", "Glob"]
 # How Claude Code returns the --json-schema answer: not exploration, so neither a problem nor a counted tool call
 ANSWER_TOOL = "StructuredOutput"
-LIMIT_MARKERS = ("usage limit", "rate limit", "limit reached", "hit your limit")
+LIMIT_MARKERS = ("usage limit", "rate limit", "rate_limit", "session limit", "weekly limit", "limit reached", "hit your limit")
 
 
 def sha(text):
@@ -135,7 +135,8 @@ def main():
                 result = next((e for e in reversed(events) if e.get("type") == "result"), {})
                 text = (done.stdout + done.stderr).lower()
                 if result.get("is_error") or done.returncode != 0 or not result:
-                    if any(m in text for m in LIMIT_MARKERS):
+                    # The plan limit comes back as HTTP 429 ("You've hit your session limit · resets ...")
+                    if result.get("api_error_status") == 429 or any(m in text for m in LIMIT_MARKERS):
                         print("usage limit reached; stopping (run again later to continue)")
                         return
                     if "authentication_failed" in text or "failed to authenticate" in text:
