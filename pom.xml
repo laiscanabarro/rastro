@@ -26,6 +26,12 @@
       <artifactId>org.eclipse.jgit</artifactId>
       <version>6.10.0.202406032230-r</version>
     </dependency>
+    <!-- JSON (the agent's answers); same version Spoon already brings -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.17.2</version>
+    </dependency>
     <!-- Silences the SLF4J warning from JGit (no logging backend needed) -->
     <dependency>
       <groupId>org.slf4j</groupId>
