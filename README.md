@@ -89,3 +89,21 @@ Rodar o agente (pela assinatura; antes, `claude auth login`)
 ```powershell
 python analysis/run_agent.py output/agent/queries.csv C:/agent-cases prompts/agent output/agent/runs --limit 3
 ```
+
+O `--limit 3` é o piloto. A rodada completa usou 3 repetições (o script pula as sessões que já têm resposta):
+
+```powershell
+python analysis/run_agent.py output/agent/queries.csv C:/agent-cases prompts/agent output/agent/runs --reps 3
+```
+
+Calcular as métricas do ATHENA (MRR, MAP, Hit@10) para cada sessão, nos três recortes. O tamanho do corpus de cada consulta vem das saídas da avaliação no ALEXANDRIA:
+
+```powershell
+java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AgentMetrics output/agent/queries.csv output/agent/runs output/agent/metrics.csv output/alexandria-compress.csv output/alexandria-lang.csv
+```
+
+Testes de significância (Wilcoxon pareado com correção de Holm): agente com contexto contra agente puro, os dois contra a ferramenta, o ATHENA e o TF-IDF, e as comparações de esforço, estabilidade e versão do Claude Code:
+
+```powershell
+python analysis/agent_compare.py .
+```
