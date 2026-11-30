@@ -17,21 +17,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
- * Metrics of the coding-agent experiment on ALEXANDRIA, computed as in AlexandriaEvaluation (AthenaMetrics), so the
- * agent's numbers sit next to the tool's, ATHENA's and TF-IDF's in Table 5.2 and can be paired query by query.
- *
- * Inputs: the queries written by AlexandriaAgentCases (seed method and ground truth), the runs written by
- * analysis/run_agent.py (&lt;runs-dir&gt;/&lt;case&gt;/&lt;condition&gt;/&lt;rep&gt;/answer.json) and the per-query CSVs of
- * AlexandriaEvaluation, which give each query's corpus size (the application methods at the parent commit).
- *
- * The agent's answer is a ranked list of methods (file + name), so, unlike the tool, it has no scores and no ties:
- * the rank of a method is its position in the list. A ground-truth method the agent did not list is "not found"
- * (rank = corpus size), as for the tool.
- *
- * Output: one row per (case, condition, repetition, scope), with the same metric columns as AlexandriaEvaluation.
+ * Metrics of the agent experiment, computed as in AlexandriaEvaluation so the runs can be paired query by query with
+ * the tool, ATHENA and TF-IDF. A method's rank is its position in the agent's list; a ground-truth method the agent
+ * did not list gets rank = corpus size.
  *
  * Usage: &lt;queries.csv&gt; &lt;runs-dir&gt; &lt;output-csv&gt; &lt;alexandria-evaluation-csv...&gt;
- * e.g. output/agent/queries.csv output/agent/runs output/agent/metrics.csv output/alexandria-compress.csv output/alexandria-lang.csv
  */
 public class AgentMetrics {
 
@@ -88,14 +78,8 @@ public class AgentMetrics {
     }
 
     /**
-     * The agent's list as it will be ranked, from the methods it returned ("file/method", in its order).
-     *
-     * Cleaning rules: malformed entries are dropped, the seed method is dropped, and duplicate method paths keep
-     * their first occurrence. Valid-looking methods outside the corpus cannot be identified here, so they remain
-     * in the ranked list and keep the slot consumed by the agent.
-     *
-     * @param answer     the agent's methods, in its order, as file + "/" + method
-     * @param seedMethod the query's method path, in the same format
+     * The agent's list as it will be ranked: malformed entries, the seed and duplicates are dropped. Methods outside
+     * the corpus stay, keeping the position the agent gave them.
      */
     static List<String> cleanAnswer(List<String> answer, String seedMethod) {
         List<String> cleaned = new ArrayList<>();
@@ -116,16 +100,8 @@ public class AgentMetrics {
     }
 
     /**
-     * Rank of each ground-truth method in one scope, for AthenaMetrics.compute.
-     *
-     * The rank is position 1-based in 'ranked', counting only methods in the requested scope. "whole" includes every
-     * method, "inner" includes only the seed file, and "outer" includes only other files. A truth method outside the
-     * scope or absent from the answer gets rank corpusSize. Repeated truth entries preserve repeated ranks.
-     *
-     * @param ranked     the cleaned answer (see cleanAnswer)
-     * @param truth      the ground truth, as method paths
-     * @param seedFile   the seed method's file
-     * @param corpusSize the query's corpus size (rank used for "not found")
+     * Rank of each ground-truth method in one scope (whole, inner = seed file, outer = other files). A method outside
+     * the scope or missing from the answer gets rank corpusSize.
      */
     static double[] truthRanks(List<String> ranked, List<String> truth, String seedFile, String scope, int corpusSize) {
         if (corpusSize <= 0) {
@@ -177,12 +153,7 @@ public class AgentMetrics {
         return ranks;
     }
 
-    /**
-     * Means per condition and scope, printed to the terminal (the CSV keeps every run, for the tests).
-     *
-     * Repetitions are averaged for each query first, then queries are averaged equally. The table also reports the
-     * mean, across queries, of the population standard deviation of RR across repetitions.
-     */
+    /** Means per condition and scope: repetitions averaged per query, then queries averaged equally. */
     static void printSummary(List<Row> rows) {
         System.out.printf("%n%-9s %-6s %6s %6s %6s %6s %10s %9s%n",
                 "condition", "scope", "n", "MRR", "MAP", "H@10", "not found", "RR std");

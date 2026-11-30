@@ -30,11 +30,10 @@ public class CoChange {
     private int analyzedCommits;
 
     /**
-     * Walks the history from 'end' (inclusive) back to the first commit. Only history before the change is used,
-     * otherwise the commit being predicted would be part of the data.
+     * Walks the history from 'end' back to the first commit, so only history before the change is used.
      *
      * @param end               merge base of the analyzed change
-     * @param maxFilesPerCommit commits with more .java files than this are skipped (mass reformatting/renaming)
+     * @param maxFilesPerCommit commits with more .java files are skipped (mass reformatting/renaming)
      */
     public CoChange(Repository repo, ObjectId end, EntityExtractor extractor, int maxFilesPerCommit) throws IOException {
         try (RevWalk walk = new RevWalk(repo); DiffFormatter df = new DiffFormatter(DisabledOutputStream.INSTANCE)) {
@@ -81,10 +80,7 @@ public class CoChange {
         analyzedCommits++;
     }
 
-    /**
-     * Entities that changed together with 'entity', ordered by confidence, then support (both descending),
-     * then name, so the output is deterministic.
-     */
+    /** Entities that changed together with 'entity', by confidence, then support (desc), then name. */
     public List<Result> coChanged(String entity, int minSupport) {
         int entityCommits = commits(entity);
         if (entityCommits == 0) {

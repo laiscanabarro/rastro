@@ -35,15 +35,9 @@ import spoon.reflect.declaration.CtMethod;
 import spoon.reflect.visitor.filter.TypeFilter;
 
 /**
- * Changed methods of each commit, mined once and kept in an incremental cache file (one line per commit:
- * "sha&lt;TAB&gt;key&lt;TAB&gt;key..."). Commits already in the cache are not parsed again, so the first run over a
- * long history is slow and later runs only process new commits.
- *
- * Only the changed .java files of each commit are parsed (before and after versions), without the rest of the
- * project, which is why keys are normalized (MethodKeys).
- *
- * The commits covered follow the same filter as CoChange (no merges, 1 to maxFilesPerCommit .java files), so
- * every commit CoChange asks about is in the cache.
+ * Changed methods of each commit, kept in an incremental cache file (one line per commit: sha, then method keys).
+ * Only new commits are parsed, so only the first run over a long history is slow. Commits follow the same filter as
+ * CoChange, so every commit it asks about is in the cache.
  */
 public class MethodHistory {
 
@@ -219,9 +213,7 @@ public class MethodHistory {
         }
     }
 
-    /**
-     * Builds/updates the cache and, for each given method key, prints its top method-level co-changes.
-     */
+    /** Builds/updates the cache and prints the top co-changes of each given method key. */
     public static void main(String[] args) throws Exception {
         if (args.length < 4) {
             System.err.println("Usage: <repository> <end-ref> <cache-file> <max-new-commits> [method-key...]");

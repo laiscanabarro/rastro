@@ -21,22 +21,13 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevWalk;
 
 /**
- * Method-level evaluation on ALEXANDRIA, following ATHENA's protocol (Yan et al., FSE 2024) so the results can be
- * compared query by query with ATHENA's published results.
- *
- * Protocol (from ATHENA's main_multi.py): for each bug-fix commit, every changed method is a query and the other
- * changed methods of the same commit are its ground truth. Everything is computed on the parent commit. Each
- * approach scores every method of the project; the metrics (AthenaMetrics) come from the resulting ranking.
- * Three scopes, as in ATHENA: whole project, only the query's file (inner), only the other files (outer).
- *
- * One deliberate difference: ATHENA drops queries whose ground truth was not found at all ("rank != corpus_size").
- * Its rankings are dense, so it dropped none; ours are sparse, so dropping them would inflate our numbers. They are
- * kept here (RR = 1 / corpus size, AP = 0, no hit).
+ * Method-level evaluation on ALEXANDRIA, following ATHENA's protocol (Yan et al., FSE 2024): each changed method of a
+ * commit is a query and the other changed methods are its ground truth, all computed on the parent commit.
+ * Unlike ATHENA, queries whose ground truth is not found are kept (RR = 1 / corpus size, AP = 0): our rankings are
+ * sparse, so dropping them would inflate the results.
  *
  * Usage: &lt;alexandria.csv&gt; &lt;repo-name&gt; &lt;repository&gt; &lt;classpath-file&gt; &lt;end-ref&gt;
  *        &lt;method-cache&gt; &lt;output-csv&gt; [athena-results-dir...]
- * repo-name as in the dataset (e.g. apache/commons-compress); each athena-results-dir holds one model's
- * athena_whole.csv, athena_inner.csv and/or athena_outer.csv (a missing scope is skipped).
  */
 public class AlexandriaEvaluation {
 

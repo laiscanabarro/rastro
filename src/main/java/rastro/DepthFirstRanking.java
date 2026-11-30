@@ -6,11 +6,7 @@ import java.util.List;
 
 import rastro.ImpactReport.ImpactedFile;
 
-/**
- * Variant of {@link TieredRanking} to test the hypothesis seen in the report: within the "both" tier, graph depth
- * comes before confidence (a direct caller ranks above a distant one that changed together more often).
- * The other tiers follow TieredRanking.
- */
+/** Variant of {@link TieredRanking} where, in the "both" tier, graph depth comes before confidence. */
 public class DepthFirstRanking implements RankingStrategy {
 
     @Override

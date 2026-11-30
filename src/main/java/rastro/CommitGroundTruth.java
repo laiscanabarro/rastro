@@ -7,9 +7,8 @@ import java.util.TreeSet;
 import org.eclipse.jgit.diff.DiffEntry;
 
 /**
- * The other .java files changed in the same commit as the seed: what the developer actually had to change too.
- * Files created in the commit are left out, since they do not exist at the parent and no technique could predict
- * them (keeping them would lower every technique's recall by the same noise).
+ * The other .java files changed in the same commit as the seed. Files created in the commit are left out, since they
+ * do not exist at the parent and no technique could predict them.
  */
 public class CommitGroundTruth implements GroundTruth {
 

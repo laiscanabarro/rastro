@@ -61,10 +61,7 @@ public class FileComparison {
         this.topInGraph = inGraph;
     }
 
-    /**
-     * Files where the transitive callers of 'changedMethods' are declared. Callers not declared in the model
-     * (fileOf returns null) are ignored.
-     */
+    /** Files declaring the transitive callers of 'changedMethods' (callers outside the model are ignored). */
     public static Set<String> graphFiles(CallGraph graph, Set<String> changedMethods) {
         Set<String> files = new TreeSet<>();
         for (String method : changedMethods) {

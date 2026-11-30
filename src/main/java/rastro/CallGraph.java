@@ -161,10 +161,7 @@ public class CallGraph {
         return depth;
     }
 
-    /**
-     * BFS through callees: what 'start' calls, up to 'maxDepth' levels (1 = direct callees). Only methods declared
-     * in the model are kept, so calls into the JDK or libraries do not count. Returns key -> depth.
-     */
+    /** BFS through callees up to 'maxDepth' levels (1 = direct), project methods only. Returns key -> depth. */
     public Map<String, Integer> transitiveCallees(String start, int maxDepth) {
         Map<String, Integer> depth = new LinkedHashMap<>();
         Deque<String> queue = new ArrayDeque<>(List.of(start));
@@ -186,10 +183,7 @@ public class CallGraph {
         return depth;
     }
 
-    /**
-     * File where 'key' is declared, as a repository-relative path using '/' (same format as GitDiff and the
-     * file-level co-change), or null if the key is not declared in the model.
-     */
+    /** Repository-relative path (with '/') of the file declaring 'key', or null if it is not in the model. */
     public String fileOf(String key) {
         CtExecutable<?> ex = declared.get(key);
         if (ex == null || !ex.getPosition().isValidPosition() || ex.getPosition().getFile() == null) {

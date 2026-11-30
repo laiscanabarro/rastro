@@ -7,14 +7,12 @@ import java.util.List;
 import rastro.ImpactReport.ImpactedFile;
 
 /**
- * Tiers: in both sources, then only in the call graph, then only in co-change (a call in the code is a certain
- * dependency; co-change is statistical). Within each tier:
+ * Tiers: both sources, then call graph only, then co-change only (a call is a certain dependency, co-change is
+ * statistical). Within each tier:
  * - both:           confidence (desc), then graph distance (asc)
  * - only graph:     graph distance (asc), then number of the file's methods in the graph (desc)
- * Graph distance is the caller depth, or 1 for a callee (see ImpactedFile#graphDistance); with callers only, it is
- * the caller depth and the order is the one evaluated at file level.
  * - only co-change: confidence (desc), then support (desc)
- * Remaining ties: path (asc), so the output is deterministic.
+ * Remaining ties: path (asc).
  */
 public class TieredRanking implements RankingStrategy {
 

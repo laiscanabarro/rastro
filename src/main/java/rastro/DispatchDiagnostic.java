@@ -20,17 +20,11 @@ import spoon.reflect.reference.CtTypeReference;
 import spoon.reflect.visitor.filter.TypeFilter;
 
 /**
- * Measures how many transitive callers the call graph misses because of dynamic dispatch (calls through a
- * supertype that reach a project override) and of for-each loops (implicit iterator()/hasNext()/next() calls).
- * Diagnostic only: CallGraph itself is not changed.
+ * Diagnostic: how many transitive callers the call graph misses because of dynamic dispatch and for-each loops.
+ * Compares CHA (every project override of the called supertype method) with CHA + type (the return type must also
+ * match). CallGraph itself is not changed.
  *
- * Two resolutions are compared:
- * - CHA (class hierarchy analysis): a call to a supertype method reaches every project override whose class is a
- *   subtype of the receiver's static type.
- * - CHA + type: additionally, for non-void methods, the call's static type must match the override's return type
- *   (separates Iterator&lt;CSVRecord&gt;.next() from Iterator&lt;String&gt;.next()).
- *
- * Usage: repository, classpath-file, method-key...
+ * Usage: &lt;repository&gt; &lt;classpath-file&gt; &lt;method-key...&gt;
  */
 public class DispatchDiagnostic {
 
@@ -68,9 +62,7 @@ public class DispatchDiagnostic {
 
     private void collectOverriders() {
         for (CtMethod<?> m : graph.model().getElements(new TypeFilter<>(CtMethod.class))) {
-            // getOverridingExecutable() returns the method that m overrides, one level up; walk to the top.
-            // It misses generic supertypes (CSVRecordIterator#next() returning CSVRecord does not resolve to
-            // Iterator<E>#next()), so the top definitions, which resolve type arguments, are added as well.
+            // getOverridingExecutable() misses generic supertypes, so the top definitions are added as well
             CtExecutableReference<?> sup = m.getReference().getOverridingExecutable();
             Set<String> seen = new HashSet<>();
             while (sup != null && seen.add(CallGraph.key(sup))) {
@@ -176,8 +168,7 @@ public class DispatchDiagnostic {
         System.out.println("  Original:   " + summary(original));
         System.out.println("  CHA:        " + summary(withCha) + "  (+" + (withCha.size() - original.size()) + ")");
         System.out.println("  CHA + type: " + summary(withChaTyped) + "  (+" + (withChaTyped.size() - original.size()) + ")");
-        // Extra edges pointing into the original caller set: if there are some but nothing is added, their callers
-        // were already reached through other (static) paths
+        // Extra edges into the original caller set: if none adds a caller, those were already reached statically
         Set<String> chain = new HashSet<>(original);
         chain.add(method);
         Set<String> edgeCallers = new TreeSet<>();

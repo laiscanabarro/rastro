@@ -5,10 +5,7 @@ import java.util.Set;
 
 import org.eclipse.jgit.diff.DiffEntry;
 
-/**
- * What counts as a correct prediction for one query (a seed file changed in a historical commit).
- * Behind an interface so the commit-based definition can be swapped (e.g. for ALEXANDRIA).
- */
+/** What counts as a correct prediction for one query (a seed file changed in a historical commit). */
 public interface GroundTruth {
 
     /**

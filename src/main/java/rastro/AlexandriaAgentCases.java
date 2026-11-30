@@ -154,7 +154,7 @@ public class AlexandriaAgentCases {
         String seed = query.overloads().get(0);
         Files.writeString(dir.resolve("report.txt"),
                 reportText(query, ranked, coChange.commits(MethodKeys.normalize(seed))), StandardCharsets.UTF_8);
-        // The full ranking, outside the cases folder: lets the analysis check it against AlexandriaEvaluation's
+        // Full ranking, outside the cases folder, to check it against AlexandriaEvaluation's
         Files.createDirectories(rankings);
         try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(rankings.resolve(caseId + ".csv")))) {
             out.println("key,file,caller_depth,callee,support,confidence,score");
@@ -175,9 +175,8 @@ public class AlexandriaAgentCases {
     }
 
     /**
-     * The tool's candidates for the seed, best first: the same sources and score as AlexandriaEvaluation's "tiered"
-     * approach (callers transitive, callees at depth 1, co-change with support >= 2), over the application methods
-     * other than the seed's overloads. Ties by key, for a stable report.
+     * The tool's candidates for the seed, best first: same sources and score as AlexandriaEvaluation's "tiered"
+     * approach, excluding the seed's overloads. Ties by key.
      */
     static List<Candidate> candidates(AlexandriaEvaluation.Query query, CallGraph graph, CoChange coChange,
                                       Map<String, String> fileOf, Map<String, List<String>> keysByNormalized) {

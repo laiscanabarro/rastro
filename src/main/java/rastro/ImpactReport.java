@@ -25,10 +25,7 @@ public class ImpactReport {
             return graphCallers > 0 || graphCallees > 0;
         }
 
-        /**
-         * Distance in the graph used for ranking: the caller depth, or 1 for a file reached only as a callee (callees
-         * are at depth 1). Equals graphDepth when there are no callees, so caller-only rankings are unchanged.
-         */
+        /** Graph distance used for ranking: the caller depth, or 1 for a file reached only as a callee. */
         public int graphDistance() {
             if (graphCallees == 0) {
                 return graphDepth;
@@ -47,22 +44,15 @@ public class ImpactReport {
     }
 
     /**
-     * One ImpactedFile per file found by either source, merging the two when a file is in both.
-     * Applies the same rules as FileComparison: the changed file itself is excluded, co-changed files must exist
-     * at the merge base, and only co-changes with support >= minSupport are kept.
-     *
-     * @param changedMethods methods changed in 'changedFile' (their transitive callers form the graph side)
+     * One ImpactedFile per file found by either source. The changed file is excluded, and co-changed files must exist
+     * at the merge base and have support >= minSupport (same rules as FileComparison).
      */
     public static List<ImpactedFile> candidates(String changedFile, CallGraph graph, Set<String> changedMethods,
                                                 List<CoChange.Result> coChange, Set<String> existingFiles, int minSupport) {
         return candidates(changedFile, graph, changedMethods, coChange, existingFiles, minSupport, 0);
     }
 
-    /**
-     * Same as above, with the graph in both directions: also the callees of the changed methods, up to
-     * 'calleeDepth' levels (0 = callers only, as in the file-level evaluation). The evaluation showed that what a
-     * change uses often changes with it (callees raised the graph's F1 on application files by 33% to 92%).
-     */
+    /** Same as above, also including the callees of the changed methods up to 'calleeDepth' (0 = callers only). */
     public static List<ImpactedFile> candidates(String changedFile, CallGraph graph, Set<String> changedMethods,
                                                 List<CoChange.Result> coChange, Set<String> existingFiles, int minSupport,
                                                 int calleeDepth) {

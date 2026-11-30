@@ -3,9 +3,8 @@ package rastro;
 import java.util.Arrays;
 
 /**
- * Ranking metrics computed as ATHENA does (calculate_metric in its main_multi.py), so the numbers are comparable
- * with its published per-query results. Higher score = more relevant (ATHENA uses distances, lower = closer; the
- * rules below are the same rules with the comparison flipped).
+ * Ranking metrics as in ATHENA's calculate_metric (main_multi.py), using scores (higher = more relevant) instead of
+ * ATHENA's distances.
  */
 public final class AthenaMetrics {
 
@@ -22,9 +21,8 @@ public final class AthenaMetrics {
     private AthenaMetrics() {}
 
     /**
-     * Rank of each ground-truth item. Ties are pessimistic, as in ATHENA: an item's rank is the number of corpus
-     * methods scored at least as high as it (so a block of tied methods all take the rank of the last one).
-     * An item with score 0 (no approach pointed at it) gets rank corpusSize, which means "not found".
+     * Rank of each ground-truth item. Ties are pessimistic, as in ATHENA (tied methods all take the rank of the last
+     * one), and an item with score 0 gets rank corpusSize ("not found").
      *
      * @param corpusScores score of every corpus method, the query's own methods already left out
      * @param truthScores  score of each ground-truth item (best score among its overloads)

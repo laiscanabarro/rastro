@@ -5,8 +5,7 @@ import java.util.List;
 import rastro.ImpactReport.ImpactedFile;
 
 /**
- * Orders the candidate files of the impact report (most relevant first). Kept behind an interface so the
- * evaluation can compare strategies on the same commits instead of fixing one by intuition.
+ * Orders the impact report's candidate files, most relevant first. An interface so strategies can be compared.
  */
 public interface RankingStrategy {
 

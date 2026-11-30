@@ -30,12 +30,9 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 import org.eclipse.jgit.util.io.DisabledOutputStream;
 
 /**
- * Pilot evaluation at file level. For each historical commit, each changed application file (the seed) is treated
- * as "the change", and each approach predicts the other files changed in the commit.
- *
- * To avoid data leakage, everything is computed on the commit's parent: co-change uses the history up to the
- * parent, and the call graph is built from the parent's source, with the changed methods taken from the old side
- * of the diff. Otherwise the graph could find calls that the commit itself added.
+ * File-level evaluation on historical commits: each changed application file (the seed) is "the change", and each
+ * approach predicts the other files changed in the commit. Everything is computed on the parent commit, so the graph
+ * cannot see calls added by the commit itself.
  *
  * Usage: &lt;repository&gt; &lt;classpath-file&gt; &lt;end-ref&gt; [max-commits] [output-csv]
  */
@@ -225,8 +222,7 @@ public class Evaluation {
                 coChange.coChanged(seed, MIN_SUPPORT), existing, MIN_SUPPORT, 1);
         predictions.put("tiered-bidir", paths(new TieredRanking().rank(bidirCandidates)));
 
-        // Graph in both directions: callers (what may be affected) plus callees up to depth d (what the change
-        // uses, which co-change showed to change together often). "bidir-d-inter" requires co-change agreement.
+        // Graph in both directions: callers plus callees up to depth d; "bidir-d-inter" also requires co-change
         for (int d = 1; d <= 2; d++) {
             Set<String> calleeFiles = calleeFiles(graph, methods, d);
             calleeFiles.remove(seed);
@@ -239,8 +235,7 @@ public class Evaluation {
             predictions.put("bidir-" + d + "-inter", new ArrayList<>(bidirInter));
         }
 
-        // Trivial baseline: every other file that exists. Gives the recall any approach gets by "predicting
-        // everything" and the precision of guessing, so the other numbers can be judged against the project size.
+        // Trivial baseline: every other existing file
         Set<String> all = new TreeSet<>(existing);
         all.remove(seed);
         predictions.put("all-files", new ArrayList<>(all));

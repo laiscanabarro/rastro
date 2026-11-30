@@ -8,9 +8,8 @@ import org.eclipse.jgit.diff.DiffFormatter;
 import org.eclipse.jgit.revwalk.RevCommit;
 
 /**
- * Method-level co-change: entities are normalized method keys (MethodKeys). The changed methods of each commit come
- * from the MethodHistory cache, since parsing them on every CoChange run would be far too slow.
- * Renames (of methods, classes or files) are not followed: a renamed method starts a new history.
+ * Method-level co-change: entities are normalized method keys, read from the MethodHistory cache. Renames are not
+ * followed, so a renamed method starts a new history.
  */
 public class MethodExtractor implements EntityExtractor {
 

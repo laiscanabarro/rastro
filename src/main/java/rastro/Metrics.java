@@ -5,10 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Metrics for one query. Suggested convention: an undefined value is Double.NaN, and the evaluation summary
- * averages only the defined values (and reports how many there were).
- */
+/** Metrics for one query. Undefined values are NaN and are left out of the averages. */
 public final class Metrics {
 
     private Metrics() {}
@@ -48,9 +45,8 @@ public final class Metrics {
     }
 
     /**
-     * Precision among the first k predictions of a ranked list.
-     * Uses k as the denominator (standard in information retrieval), so a list shorter than k is penalized.
-     * Duplicate predictions count as one relevant file, while all returned positions remain in the denominator.
+     * Precision among the first k predictions, with k as the denominator (a list shorter than k is penalized).
+     * Duplicates count once as relevant but keep their positions.
      */
     public static double precisionAtK(List<String> ranked, Set<String> truth, int k) {
         if (k <= 0) {
