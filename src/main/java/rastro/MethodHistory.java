@@ -1,4 +1,4 @@
-package changeimpact;
+package rastro;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -25,7 +25,7 @@ import org.eclipse.jgit.revwalk.RevSort;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.util.io.DisabledOutputStream;
 
-import changeimpact.ChangedMethods.MethodSpan;
+import rastro.ChangedMethods.MethodSpan;
 import spoon.Launcher;
 import spoon.reflect.CtModel;
 import spoon.reflect.cu.SourcePosition;
@@ -129,7 +129,7 @@ public class MethodHistory {
 
     /** Writes both versions of the changed files to a temporary directory, parses them and compares. */
     private Set<String> extract(Repository repo, DiffFormatter df, List<DiffEntry> javaEntries) throws IOException {
-        Path dir = Files.createTempDirectory("change-impact-methods");
+        Path dir = Files.createTempDirectory("rastro-methods");
         try {
             Path beforeDir = Files.createDirectories(dir.resolve("before"));
             Path afterDir = Files.createDirectories(dir.resolve("after"));

@@ -8,10 +8,10 @@ means. If the conclusions match the query-level tests, the dependence does not c
 The agent experiment already has one query per commit and is not repeated here.
 
 Inputs (relative to the project folder given as the first argument):
-  - output/alexandria-<repo>.csv (changeimpact.AlexandriaEvaluation) and output/athena/<model>/athena_<scope>.csv;
-  - optionally, the file-level CSVs of changeimpact.Evaluation, one per project, as further arguments.
+  - output/alexandria-<repo>.csv (rastro.AlexandriaEvaluation) and output/athena/<model>/athena_<scope>.csv;
+  - optionally, the file-level CSVs of rastro.Evaluation, one per project, as further arguments.
 
-Usage: python analysis/by_commit.py <change-impact folder> [file-level-csv ...]
+Usage: python analysis/by_commit.py <rastro folder> [file-level-csv ...]
 Without file-level CSVs, every CSV in output/ except alexandria-*.csv is read. The project comes from the file name
 (evaluation.csv is the pilot, commons-csv; evaluation-lang.csv, bidir-lang.csv, ... are commons-lang).
 """

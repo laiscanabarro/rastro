@@ -1,5 +1,5 @@
-# change-impact
-Estimativa de impacto de mudanças em código Java combinando call graph (Spoon) e histórico de co-change (JGit). TCC - UFRGS.
+# Rastro
+Rastro: estimativa de impacto de mudanças em código Java combinando call graph (Spoon) e histórico de co-change (JGit). TCC - UFRGS.
 
 O repositório analisado deve ser um projeto Maven de um único módulo, com o código em `src/main/java` e os testes em `src/test/java` na raiz. O layout anterior ao Maven (`src/java` e `src/test`) também é aceito.
 
@@ -38,7 +38,7 @@ mvn -q dependency:build-classpath "-Dmdep.outputFile=output/tool-cp.txt"
 Para cada commit histórico, cada arquivo de aplicação alterado é tratado como a mudança, e cada abordagem tenta prever os outros arquivos alterados no commit. Tudo é calculado no commit pai, para não usar informação do próprio commit. Argumentos: repositório, classpath do repositório, commit final, número de commits (padrão 100) e arquivo CSV de saída (padrão `evaluation.csv`).
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.Evaluation C:/caminho/para/repositorio C:/caminho/para/classpath.txt <commit-final> 100 output/evaluation.csv
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.Evaluation C:/caminho/para/repositorio C:/caminho/para/classpath.txt <commit-final> 100 output/evaluation.csv
 ```
 
 O terminal mostra o progresso e, no fim, a tabela com as médias por categoria (aplicação e teste) e abordagem. O CSV tem uma linha por consulta e abordagem. Com 100 commits do Apache Commons CSV, a execução leva cerca de 12 minutos.
@@ -48,7 +48,7 @@ O terminal mostra o progresso e, no fim, a tabela com as médias por categoria (
 Mede quantos chamadores o call graph perde por chamadas via interface/supertipo e por for-each. Argumentos: repositório, classpath do repositório e uma ou mais chaves de método (`pacote.Classe#assinatura`).
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.DispatchDiagnostic C:/caminho/para/repositorio C:/caminho/para/classpath.txt "org.apache.commons.csv.CSVParser#nextRecord()"
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.DispatchDiagnostic C:/caminho/para/repositorio C:/caminho/para/classpath.txt "org.apache.commons.csv.CSVParser#nextRecord()"
 ```
 
 ### Cache de métodos alterados
@@ -56,7 +56,7 @@ java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.DispatchDiagnos
 O co-change por método lê os métodos alterados de cada commit de um cache incremental. A primeira execução num repositório processa o histórico inteiro (de minutos a uma hora); as seguintes processam só os commits novos. Argumentos: repositório, commit final, arquivo do cache, máximo de commits novos e, opcionalmente, chaves de método para consultar o co-change.
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.MethodHistory C:/caminho/para/repositorio <commit-final> output/methods-<projeto>.tsv 100000
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.MethodHistory C:/caminho/para/repositorio <commit-final> output/methods-<projeto>.tsv 100000
 ```
 
 ### Avaliação no ALEXANDRIA e comparação com o ATHENA
@@ -66,7 +66,7 @@ Segue o protocolo do ATHENA (Yan et al., FSE 2024): cada método alterado num co
 Dados esperados em `output/`: o `alexandria.csv` do [repositório do ATHENA](https://github.com/yanyanfu/Athena) em `output/alexandria/` e os resultados publicados do ATHENA (arquivo `results.zip` do pacote de replicação) em `output/athena/<modelo>/athena_<recorte>.csv`.
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AlexandriaEvaluation output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv output/alexandria-compress.csv output/athena/GraphCodeBERT output/athena/UniXcoder output/athena/TFIDF
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.AlexandriaEvaluation output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv output/alexandria-compress.csv output/athena/GraphCodeBERT output/athena/UniXcoder output/athena/TFIDF
 ```
 
 Os testes de significância (Wilcoxon pareado com correção de Holm) leem esses resultados:
@@ -81,7 +81,7 @@ Mede se o contexto da ferramenta ajuda um agente de código (Claude Code) na mes
 
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AlexandriaAgentCases output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv C:/agent-cases output/agent/queries.csv
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.AlexandriaAgentCases output/alexandria/alexandria.csv apache/commons-compress C:/caminho/para/commons-compress C:/caminho/para/classpath.txt <commit-final> output/methods-commons-compress.tsv C:/agent-cases output/agent/queries.csv
 ```
 
 Rodar o agente (pela assinatura; antes, `claude auth login`)
@@ -99,7 +99,7 @@ python analysis/run_agent.py output/agent/queries.csv C:/agent-cases prompts/age
 Calcular as métricas do ATHENA (MRR, MAP, Hit@10) para cada sessão, nos três recortes. O tamanho do corpus de cada consulta vem das saídas da avaliação no ALEXANDRIA:
 
 ```powershell
-java -cp "target/classes;$(cat output/tool-cp.txt)" changeimpact.AgentMetrics output/agent/queries.csv output/agent/runs output/agent/metrics.csv output/alexandria-compress.csv output/alexandria-lang.csv
+java -cp "target/classes;$(cat output/tool-cp.txt)" rastro.AgentMetrics output/agent/queries.csv output/agent/runs output/agent/metrics.csv output/alexandria-compress.csv output/alexandria-lang.csv
 ```
 
 Testes de significância (Wilcoxon pareado com correção de Holm): agente com contexto contra agente puro, os dois contra a ferramenta, o ATHENA e o TF-IDF, e as comparações de esforço, estabilidade e versão do Claude Code:

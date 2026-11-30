@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>changeimpact</groupId>
-  <artifactId>change-impact</artifactId>
+  <groupId>rastro</groupId>
+  <artifactId>rastro</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 
   <properties>
@@ -47,7 +47,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.3.0</version>
         <configuration>
-          <mainClass>changeimpact.Main</mainClass>
+          <mainClass>rastro.Main</mainClass>
         </configuration>
       </plugin>
     </plugins>

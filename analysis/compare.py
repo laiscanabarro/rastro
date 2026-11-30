@@ -2,9 +2,9 @@
 and TF-IDF, query by query (Wilcoxon signed-rank, Holm correction over all tests).
 
 Inputs (relative to the project folder given as the only argument): output/alexandria-<repo>.csv, written by
-changeimpact.AlexandriaEvaluation, and output/athena/<model>/athena_<scope>.csv, ATHENA's published per-query results.
+rastro.AlexandriaEvaluation, and output/athena/<model>/athena_<scope>.csv, ATHENA's published per-query results.
 
-Usage: python analysis/compare.py <change-impact folder>
+Usage: python analysis/compare.py <rastro folder>
 """
 import csv, sys, os
 from collections import defaultdict, deque

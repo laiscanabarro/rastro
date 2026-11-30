@@ -12,7 +12,7 @@ Inputs (relative to the project folder given as the only argument): output/agent
 output/agent/runs/*/*/*/meta.json (run_agent.py), output/alexandria-<repo>.csv (AlexandriaEvaluation) and
 output/athena/<model>/athena_<scope>.csv (ATHENA's published results).
 
-Usage: python analysis/agent_compare.py <change-impact folder>
+Usage: python analysis/agent_compare.py <rastro folder>
 """
 import csv, glob, json, os, statistics, sys
 from collections import defaultdict

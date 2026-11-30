@@ -1,4 +1,4 @@
-package changeimpact;
+package rastro;
 
 /**
  * Method keys comparable across the whole-project model (CallGraph) and single-file parses (MethodHistory).

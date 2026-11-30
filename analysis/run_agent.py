@@ -1,4 +1,4 @@
-"""Runs Claude Code on the ALEXANDRIA agent cases (written by changeimpact.AlexandriaAgentCases) and keeps every answer.
+"""Runs Claude Code on the ALEXANDRIA agent cases (written by rastro.AlexandriaAgentCases) and keeps every answer.
 
 Two conditions per query: 'pure' (the project copy and the seed method) and 'context' (the same plus the tool's
 report). Each run happens inside the case's project/ folder, a copy without .git, with read-only tools only:

@@ -1,8 +1,8 @@
-package changeimpact;
+package rastro;
 
 import java.util.List;
 
-import changeimpact.ImpactReport.ImpactedFile;
+import rastro.ImpactReport.ImpactedFile;
 
 /**
  * Orders the candidate files of the impact report (most relevant first). Kept behind an interface so the

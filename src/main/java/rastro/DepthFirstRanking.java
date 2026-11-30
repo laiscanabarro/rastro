@@ -1,10 +1,10 @@
-package changeimpact;
+package rastro;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import changeimpact.ImpactReport.ImpactedFile;
+import rastro.ImpactReport.ImpactedFile;
 
 /**
  * Variant of {@link TieredRanking} to test the hypothesis seen in the report: within the "both" tier, graph depth

@@ -1,4 +1,4 @@
-package changeimpact;
+package rastro;
 
 import java.io.File;
 import java.nio.file.Path;

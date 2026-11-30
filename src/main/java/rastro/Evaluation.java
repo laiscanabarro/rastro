@@ -1,4 +1,4 @@
-package changeimpact;
+package rastro;
 
 import java.io.File;
 import java.io.IOException;
@@ -299,7 +299,7 @@ public class Evaluation {
 
     /** Writes the parent's .java files under src/ (main and test code, in either layout) to a temporary directory. */
     static Path extractSources(Repository repo, ObjectId commit) throws IOException {
-        Path dir = Files.createTempDirectory("change-impact-eval").toRealPath();
+        Path dir = Files.createTempDirectory("rastro-eval").toRealPath();
         try (RevWalk walk = new RevWalk(repo);
              TreeWalk tree = new TreeWalk(repo)) {
             tree.addTree(walk.parseCommit(commit).getTree());
